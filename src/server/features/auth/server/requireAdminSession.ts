@@ -8,8 +8,11 @@ import { verifySession } from './verifySession';
 
 export const requireAdminSession = createMiddleware<AppEnv>(async (c, next) => {
   const token = getCookie(c, SESSION_COOKIE_NAME);
-  const session = await verifySession(c.env.DB, token);
+  if (!token) {
+    throw new AuthenticationError('Admin authentication required', { showToClient: true });
+  }
 
+  const session = await verifySession(c.env.DB, token);
   if (!session) {
     throw new AuthenticationError('Admin authentication required', { showToClient: true });
   }
