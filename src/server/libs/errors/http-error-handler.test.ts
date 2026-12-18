@@ -10,6 +10,8 @@ import { ApiErrorResponseSchema } from '@/shared/errors';
 function createTestEnv(appEnv: 'development' | 'production'): AppBindings {
   return {
     APP_ENV: appEnv,
+    ALLOWED_GITHUB_LOGIN: 'duckycoding-dev',
+    SITE_URL: 'https://davidemilan.com',
     ASSETS: {} as Fetcher,
     DB: {} as D1Database,
     MEDIA: {} as R2Bucket,
