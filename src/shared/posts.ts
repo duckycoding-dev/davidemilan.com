@@ -49,7 +49,7 @@ export const CreatePostInputSchema = z.object({
   media: z.array(MediaAttachmentInputSchema).max(10).default([]),
 });
 
-export type CreatePostInput = z.infer<typeof CreatePostInputSchema>;
+export type CreatePostInput = z.input<typeof CreatePostInputSchema>;
 
 export const UpdatePostInputSchema = z.object({
   title: z
@@ -95,7 +95,7 @@ export const UpdatePostInputSchema = z.object({
   media: z.array(MediaAttachmentInputSchema).max(10).optional(),
 });
 
-export type UpdatePostInput = z.infer<typeof UpdatePostInputSchema>;
+export type UpdatePostInput = z.input<typeof UpdatePostInputSchema>;
 
 export const PostSchema = z.object({
   id: z.string().min(1),

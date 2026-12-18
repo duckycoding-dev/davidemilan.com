@@ -1,42 +1,134 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-import { apiClient } from '@/admin/api/client';
-import { HealthResponseSchema } from '@/shared/health';
+import { fetchAuthMe, logout } from '@/admin/api/auth';
+import { fetchAdminPosts } from '@/admin/api/posts';
+import { LoginScreen } from '@/admin/features/auth/LoginScreen';
+import { PostComposer } from '@/admin/features/composer/PostComposer';
+import { PostList } from '@/admin/features/posts/PostList';
+import type { AuthMeResponse } from '@/shared/auth';
+import type { Post } from '@/shared/posts';
 
 export function App() {
-  const [status, setStatus] = useState<'loading' | 'ok' | 'error'>('loading');
+  const [auth, setAuth] = useState<AuthMeResponse | undefined>();
+  const [authError, setAuthError] = useState<string | undefined>();
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [postsError, setPostsError] = useState<string | undefined>();
+  const [editingPost, setEditingPost] = useState<Post | undefined>();
+
+  const refreshPosts = useCallback(async () => {
+    setPostsError(undefined);
+    try {
+      const response = await fetchAdminPosts(1, 50);
+      setPosts(response.posts);
+    } catch (err) {
+      setPostsError(err instanceof Error ? err.message : 'Errore nel caricamento dei post');
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
 
-    async function checkHealth(): Promise<void> {
+    async function init(): Promise<void> {
       try {
-        const response = await apiClient.health.$get();
-        if (!response.ok) {
-          if (!cancelled) setStatus('error');
-          return;
+        const session = await fetchAuthMe();
+        if (cancelled) return;
+        setAuth(session);
+
+        if (session.authenticated) {
+          const response = await fetchAdminPosts(1, 50);
+          if (!cancelled) {
+            setPosts(response.posts);
+          }
         }
-        const data: unknown = await response.json();
-        const parsed = HealthResponseSchema.safeParse(data);
+      } catch (err) {
         if (!cancelled) {
-          setStatus(parsed.success ? 'ok' : 'error');
+          setAuthError(err instanceof Error ? err.message : 'Errore di autenticazione');
         }
-      } catch {
-        if (!cancelled) setStatus('error');
       }
     }
 
-    void checkHealth();
-
+    void init();
     return () => {
       cancelled = true;
     };
   }, []);
 
+  async function handleAuthenticated(nextAuth: AuthMeResponse): Promise<void> {
+    setAuth(nextAuth);
+    if (nextAuth.authenticated) {
+      await refreshPosts();
+    }
+  }
+
+  async function handleLogout(): Promise<void> {
+    await logout();
+    setAuth((prev) => ({
+      authenticated: false,
+      devLoginEnabled: prev?.devLoginEnabled ?? false,
+    }));
+    setPosts([]);
+    setEditingPost(undefined);
+  }
+
+  if (authError) {
+    return (
+      <main>
+        <h1>Admin — davidemilan.com</h1>
+        <p role="alert">{authError}</p>
+      </main>
+    );
+  }
+
+  if (!auth) {
+    return (
+      <main>
+        <h1>Admin — davidemilan.com</h1>
+        <output>Verifica sessione…</output>
+      </main>
+    );
+  }
+
+  if (!auth.authenticated) {
+    return (
+      <LoginScreen
+        devLoginEnabled={auth.devLoginEnabled}
+        onAuthenticated={(nextAuth) => void handleAuthenticated(nextAuth)}
+      />
+    );
+  }
+
   return (
-    <main>
-      <h1>Admin — davidemilan.com</h1>
-      <p>API status: {status}</p>
-    </main>
+    <>
+      <header>
+        <nav aria-label="Amministrazione">
+          <span>@{auth.user.githubLogin}</span> · <a href="/">Sito pubblico</a> ·{' '}
+          <button type="button" onClick={() => void handleLogout()}>
+            Esci
+          </button>
+        </nav>
+      </header>
+
+      <main>
+        <h1>Admin — davidemilan.com</h1>
+
+        <PostComposer
+          key={editingPost?.id ?? 'new'}
+          editingPost={editingPost}
+          onSaved={() => {
+            setEditingPost(undefined);
+            void refreshPosts();
+          }}
+          onCancelEdit={() => setEditingPost(undefined)}
+        />
+
+        {postsError ? <p role="alert">{postsError}</p> : null}
+
+        <PostList
+          posts={posts}
+          onEdit={(post) => setEditingPost(post)}
+          onChanged={() => void refreshPosts()}
+        />
+      </main>
+    </>
   );
 }
