@@ -1,7 +1,14 @@
 import { defineConfig } from 'oxfmt';
 
 export default defineConfig({
-  ignorePatterns: ['.cloudflare/**', '.wrangler/**', 'dist/**', 'coverage/**', 'pnpm-lock.yaml'],
+  ignorePatterns: [
+    '.cloudflare/**',
+    '.wrangler/**',
+    'dist/**',
+    'coverage/**',
+    'drizzle/**',
+    'pnpm-lock.yaml',
+  ],
   printWidth: 100,
   arrowParens: 'always',
   bracketSameLine: false,

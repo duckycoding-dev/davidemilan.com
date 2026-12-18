@@ -1,6 +1,6 @@
 import { bindings, defineConfig, defineWorker } from 'cf/config';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   worker: defineWorker({
     name: 'davidemilan-com',
     entrypoint: './src/server/index.ts',
@@ -11,7 +11,10 @@ export default defineConfig({
       runWorkerFirst: ['/api/*'],
     },
     env: {
+      APP_ENV: bindings.text(mode === 'development' ? 'development' : 'production'),
       ASSETS: bindings.assets(),
+      DB: bindings.d1({ name: 'davidemilan-db' }),
+      MEDIA: bindings.r2({ name: 'davidemilan-media' }),
     },
   }),
-});
+}));

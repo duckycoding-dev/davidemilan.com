@@ -30,6 +30,7 @@
   "include": [
     "cloudflare.config.ts",
     "commitlint.config.ts",
+    "drizzle.config.ts",
     "oxfmt.config.ts",
     "oxlint.config.ts",
     "vite.config.ts",

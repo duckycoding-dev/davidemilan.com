@@ -35,11 +35,11 @@ Run all validation commands from the repository root.
 
 ## Database migrations (Cloudflare D1 + Drizzle)
 
-When D1 schema tables are added:
-
-- Manage schema changes strictly via versioned Drizzle SQL migrations in `drizzle/`, **never** `db:push` against production or any database with real data.
+- Schema lives in `src/server/libs/database/schema.ts` and SQL migrations are versioned in `drizzle/` (starting from `drizzle/0000_init_schema.sql`).
+- Generate a named migration after editing the schema with: `pnpm db:generate --name <short_snake_case_description>`.
 - Always inspect generated `.sql` files in `drizzle/` before running or committing them.
-- Commit both the schema definition and generated files in `drizzle/` (including `drizzle/meta/`).
+- Commit both `src/server/libs/database/schema.ts` and the generated files in `drizzle/` (including `drizzle/meta/`).
+- **Never** run `db:push` against production or any database with real data.
 
 ## Conventions
 

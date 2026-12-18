@@ -1,11 +1,14 @@
 import { Hono } from 'hono';
 
+import { createErrorHandler } from '@/server/libs/errors/http-error-handler';
 import { apiRoutes } from '@/server/routes/api';
 import { publicRoutes } from '@/server/routes/public';
 import type { AppEnv } from '@/server/types/env';
 
 export function createApp() {
   const app = new Hono<AppEnv>();
+
+  app.onError(createErrorHandler());
 
   app.route('/api', apiRoutes);
 

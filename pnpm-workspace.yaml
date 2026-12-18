@@ -41,4 +41,5 @@ minimumReleaseAgeExclude:
   - typescript@7.1.2
   - workerd@1.20261216.1
 allowBuilds:
+  esbuild: true
   workerd: true
